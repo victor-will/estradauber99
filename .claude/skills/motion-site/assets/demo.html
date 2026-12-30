@@ -1,0 +1,159 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Torra: demo da motion-site</title>
+<meta name="claude:search" content="Demo interativa de animações de interface: painel de uma torrefação de café fictícia com três telas, menu com pílula que estica, números que contam, gráfico que se desenha e grade que acende na diagonal.">
+<link rel="stylesheet" href="motion.css">
+<style>
+:root{--bg:#e6ebee;--card:#f7f9fa;--ink:#17262e;--mute:#52656f;--line:#cbd5da;--hot:#c8371b;--hot-soft:#f2d9d2;
+  --sans:"Avenir Next",Avenir,"Segoe UI Variable","Segoe UI",system-ui,sans-serif}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.45 var(--sans);overflow-x:hidden}
+button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
+:focus-visible{outline:2px solid var(--ink);outline-offset:2px}
+h1,h2,p{margin:0}
+.app{display:grid;grid-template-columns:216px minmax(0,1fr);min-height:100vh}
+.app.min{grid-template-columns:76px minmax(0,1fr)}
+aside{padding:20px 14px;border-right:1px solid var(--line);position:sticky;top:0;height:100vh}
+.brand{display:flex;align-items:center;justify-content:space-between;height:44px;margin-bottom:20px;padding-left:10px;font-size:20px;font-weight:700}
+.fold{width:44px;height:44px;border-radius:10px;display:grid;place-items:center;color:var(--mute)}
+.fold:hover{color:var(--ink)}
+nav{display:grid;gap:4px}
+.m-pill{background:var(--hot)}
+nav button{display:flex;align-items:center;gap:12px;height:46px;padding:0 13px;border-radius:12px;transition:color .2s;white-space:nowrap}
+nav button[aria-current],.seg button[aria-pressed=true]{color:#fff}
+svg.i{width:20px;height:20px;flex:none;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
+.min .brand span,.min nav span:not(.m-pill){display:none}
+.min .brand{padding:0;justify-content:center}
+main{padding:34px clamp(18px,4vw,52px) 60px;max-width:1180px}
+h1{font-size:clamp(32px,4vw,46px);line-height:1.1;letter-spacing:-.025em;font-weight:700}
+.sub{color:var(--mute);margin:8px 0 26px;max-width:56ch}
+.kpis{display:grid;grid-template-columns:repeat(3,1fr);border-block:1px solid var(--line);margin-bottom:18px}
+.kpis>div{padding:16px 0 18px 20px;border-left:1px solid var(--line)}
+.kpis>div:first-child{padding-left:0;border:0}
+.kpis p,.note{color:var(--mute);font-size:14px}
+.kpis b{font-size:clamp(22px,3vw,34px);letter-spacing:-.02em;font-weight:650;white-space:nowrap}
+.cols{display:grid;grid-template-columns:minmax(0,1.9fr) minmax(0,1fr);gap:18px}
+.card{background:var(--card);border-radius:16px;padding:20px}
+.head{display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between;margin-bottom:14px}
+h2{font-size:17px;font-weight:650}
+.seg{display:flex;background:var(--bg);border-radius:12px}
+.seg button{height:44px;padding:0 15px;font-size:14px;transition:color .2s}
+.chart{width:100%;height:auto;display:block;overflow:visible}
+.chart line{stroke:var(--line)}
+.chart path{fill:none;stroke:var(--hot);stroke-width:3;stroke-linejoin:round}
+.axis{display:flex;justify-content:space-between;color:var(--mute);font-size:13px;margin-top:8px}
+.rows{margin-top:6px}
+.rows>div{display:flex;justify-content:space-between;gap:12px;padding:12px 0;border-top:1px solid var(--line)}
+.rows>div:first-child{border:0}
+.rows span:last-child{color:var(--mute);white-space:nowrap}
+.heat{display:grid;grid-template-columns:44px minmax(0,1fr);gap:8px}
+.grid{display:grid;grid-template-columns:repeat(6,1fr);gap:6px}
+.grid div{height:clamp(44px,6vw,60px);border-radius:10px;display:grid;place-items:center;font-weight:600;font-variant-numeric:tabular-nums}
+.days{display:grid;gap:6px}.days span,.hours span{color:var(--mute);font-size:13px;display:grid;align-items:center}
+.hours{grid-column:2;display:grid;grid-template-columns:repeat(6,1fr);gap:6px}.hours span{justify-items:center}
+.gauge{max-width:340px;margin:0 auto;position:relative}
+.gauge path{fill:none;stroke-width:16}
+.gauge b{position:absolute;inset:auto 0 0;text-align:center;font-size:44px;letter-spacing:-.03em;line-height:1}
+@media(max-width:760px){
+  .app,.app.min{display:block}
+  aside{position:fixed;inset:auto 0 0;height:auto;z-index:5;background:var(--bg);border:0;border-top:1px solid var(--line);padding:8px 14px calc(8px + env(safe-area-inset-bottom))}
+  .brand{display:none}
+  nav{grid-template-columns:repeat(3,1fr)}
+  nav button{justify-content:center;gap:8px;padding:0;font-size:14px}
+  .min nav span:not(.m-pill){display:inline}
+  main{padding-bottom:110px}
+  .cols{grid-template-columns:minmax(0,1fr)}
+  .kpis>div{padding-left:12px}
+}
+</style>
+</head>
+<body>
+<div class="app">
+  <aside>
+    <div class="brand"><span>Torra</span>
+      <button class="fold" aria-label="Recolher menu" aria-expanded="true"><svg class="i" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="3"/><path d="M9 4v16"/></svg></button></div>
+    <nav class="m-pillbox" aria-label="Principal"><span class="m-pill"></span>
+      <button data-go="producao" aria-label="Produção" aria-current="page"><svg class="i" viewBox="0 0 24 24"><path d="M3 17l5-6 4 3 8-9"/><path d="M3 21h18"/></svg><span>Produção</span></button>
+      <button data-go="fornos" aria-label="Fornos"><svg class="i" viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/></svg><span>Fornos</span></button>
+      <button data-go="lote" aria-label="Lote"><svg class="i" viewBox="0 0 24 24"><path d="M4 18a9 9 0 1 1 16 0"/><path d="M12 14l4-5"/></svg><span>Lote</span></button>
+    </nav>
+  </aside>
+  <main>
+    <section data-view="producao">
+      <h1 class="m-title"><span>Produção</span></h1>
+      <p class="sub">Torrefação fictícia, com dados de exemplo. Troque de tela no menu para ver as transições.</p>
+      <div class="kpis">
+        <div data-item><p>Torrado</p><b data-count="1284" data-suffix=" kg">1.284 kg</b></div>
+        <div data-item><p>Perda</p><b data-count="14.2" data-decimals="1" data-suffix="%">14,2%</b></div>
+        <div data-item><p>Lotes</p><b data-count="86">86</b></div>
+      </div>
+      <div class="cols">
+        <div class="card" data-item>
+          <div class="head"><h2>Quilos por semana</h2>
+            <div class="seg m-pillbox" role="group" aria-label="Série"><span class="m-pill"></span>
+              <button aria-pressed="true" data-d="M0 170C50 160 70 120 120 125S200 150 250 100S340 70 390 82S500 40 600 28">Torrado</button><button aria-pressed="false" data-d="M0 150C60 90 90 80 150 95S240 160 300 140S400 60 450 75S540 120 600 70">Vendido</button></div></div>
+          <svg class="chart" viewBox="0 0 600 200" role="img" aria-label="Linha de quilos nas últimas oito semanas"><line x2="600" y1="50" y2="50"/><line x2="600" y1="125" y2="125"/><line x2="600" y1="199" y2="199"/><path id="serie" data-draw pathLength="1" d="M0 170C50 160 70 120 120 125S200 150 250 100S340 70 390 82S500 40 600 28"/></svg>
+          <div class="axis"><span>Semana 1</span><span>Semana 8</span></div>
+        </div>
+        <div class="card" data-item><h2>Próximos lotes</h2><div class="rows">
+          <div data-item><span>Cerrado, natural</span><span>08:20</span></div>
+          <div data-item><span>Mantiqueira, lavado</span><span>09:05</span></div>
+          <div data-item><span>Caparaó, honey</span><span>10:40</span></div>
+          <div data-item><span>Chapada, natural</span><span>11:15</span></div></div></div>
+      </div>
+    </section>
+    <section data-view="fornos" hidden>
+      <h1 class="m-title"><span>Fornos</span></h1>
+      <p class="sub">Lotes por dia e horário. Quanto mais forte a cor, mais cheio o forno.</p>
+      <div class="card" data-item><div class="heat"><div class="days"><span>Seg</span><span>Ter</span><span>Qua</span><span>Qui</span><span>Sex</span></div><div class="grid" data-wave="6"></div><div class="hours"><span>7h</span><span>9h</span><span>11h</span><span>13h</span><span>15h</span><span>17h</span></div></div></div>
+    </section>
+    <section data-view="lote" hidden>
+      <h1 class="m-title"><span>Lote 86</span></h1>
+      <p class="sub">Cerrado natural, torra média. Faltam 4 minutos para a descarga.</p>
+      <div class="cols">
+        <div class="card" data-item><h2>Curva concluída</h2><div class="gauge"><svg viewBox="0 0 200 112" aria-hidden="true"><path d="M15 105A85 85 0 0 1 185 105" stroke="var(--hot-soft)"/><path data-draw data-to="0.64" pathLength="1" d="M15 105A85 85 0 0 1 185 105" stroke="var(--hot)"/></svg><b data-count="64" data-suffix="%">64%</b></div></div>
+        <div class="card" data-item><h2>Leituras</h2><div class="rows">
+          <div data-item><span>Grão</span><span data-count="187" data-suffix=" °C">187 °C</span></div>
+          <div data-item><span>Ar</span><span data-count="221" data-suffix=" °C">221 °C</span></div>
+          <div data-item><span>Tambor</span><span data-count="58" data-suffix=" rpm">58 rpm</span></div></div></div>
+      </div>
+    </section>
+  </main>
+</div>
+<script src="motion.js"></script>
+<script>
+const $ = s => document.querySelector(s), $$ = s => [...document.querySelectorAll(s)];
+$('.grid').innerHTML = Array.from({length: 30}, (_, i) => {
+  const n = 1 + Math.floor(i / 6) + i % 6;
+  return `<div style="background:color-mix(in srgb,var(--hot) ${n * 10}%,var(--hot-soft));color:${n > 5 ? '#fff' : 'var(--ink)'}">${n}</div>`;
+}).join('');
+
+const nav = $('nav'), menu = Motion.pill(nav), go = Motion.views($('main'));
+menu.to($('nav [aria-current]'), false);
+$$('nav button').forEach(b => b.onclick = () => {
+  $('nav [aria-current]').removeAttribute('aria-current');
+  b.setAttribute('aria-current', 'page');
+  menu.to(b); go(b.dataset.go);
+});
+
+const seg = Motion.pill($('.seg'));
+seg.to($('.seg button'), false);
+$$('.seg button').forEach(b => b.onclick = () => {
+  $$('.seg button').forEach(x => x.setAttribute('aria-pressed', x === b));
+  seg.to(b);
+  $('#serie').setAttribute('d', b.dataset.d);
+  Motion.draw($('#serie'));
+});
+
+$('.fold').onclick = e => Motion.shift($('main'), () => {
+  const min = $('.app').classList.toggle('min');
+  e.currentTarget.setAttribute('aria-expanded', !min);
+  e.currentTarget.setAttribute('aria-label', min ? 'Expandir menu' : 'Recolher menu');
+});
+Motion.enter($('[data-view]:not([hidden])'));
+</script>
+</body>
+</html>

@@ -1,0 +1,7 @@
+/* Estrutura mínima do motion.js. Cores e tipografia ficam no CSS do site. */
+.m-pillbox{position:relative;isolation:isolate}
+.m-pill{position:absolute;inset:0;z-index:-1;pointer-events:none;visibility:hidden}
+.m-title{overflow:hidden;padding-bottom:.14em;margin-bottom:-.14em}
+.m-title>span{display:inline-block;transform-origin:0 100%}
+[data-count]{font-variant-numeric:tabular-nums}
+[data-view][hidden]{display:none}
